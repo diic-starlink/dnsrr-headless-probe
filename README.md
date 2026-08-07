@@ -8,5 +8,7 @@ Execution via:
 ./run-measurement.sh
 ```
 
+By default, `podman` is used. Use `./run-measurement.sh --engine=docker` if Docker is preferred.
+
 Dependencies:
 - `podman` or `docker` (change in `run-measurement.sh` to liking)
