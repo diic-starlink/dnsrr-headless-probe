@@ -7,6 +7,7 @@ on:
 
 env:
   IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}
+  IMAGE_TAG: $(date +%Y-%m-%d)
 
 jobs:
   build-and-push:
@@ -27,7 +28,7 @@ jobs:
         file: ./Dockerfile
         push: true
         tags: |
-          ${{ env.IMAGE_NAME }}:$(date +%Y-%m-%d)
+          ${{ env.IMAGE_NAME }}:{{ env.IMAGE_TAG }}
           ${{ env.IMAGE_NAME }}:latest
     - name: Update Docker Hub description
       uses: peter-evans/dockerhub-description@v4
