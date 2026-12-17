@@ -1,26 +1,41 @@
-# Probe of DNS Resolver Recommender
-[GitHub Repository](https://github.com/diic-starlink/dnsrr-headless-probe)
-[Docker Hub](https://hub.docker.com/r/richterrobert/dnsrr-headless-probe)
+# Selenium Headless Probe
 
-The DNS Resolver Recommender (https://dns.diic-hpi.org) is a scientific tool for comparing different DoH resolvers from the user's browser. It allows users to make an informed decision on what DoH resolver they should choose. In the web version, we collect the (anonymized) measurement data upon opt-in (see [Privacy Disclosure](https://dns.diic-hpi.org/privacy.html)). 
+This is a headless probe to execute the measurements on https://dns.diic-hpi.org.
 
-## Headless Probe
+Execution via:
 
-We continously perform measurements from our own probes. This image is a probe that uses a headless Firefox and Selenium to use the web tooling for running measurements. This probe automatically selects the opt-in for the measurement. Running the measurement will cause data to be collected by us for scientific measurement purposes.
-
-## Usage
-
-**Pull the image**
 ```bash
-docker pull richterrobert/dnsrr-headless-probe
+./run-measurement.sh
 ```
 
-**Run the Measurements**
+Dependencies:
+- `podman` or `docker` (change in `run-measurement.sh` to liking, or pass `--engine=docker`)
+
+## Browser randomization
+
+Each run picks a random browser (**Firefox** or **Chrome**) and a random major
+version out of the latest 10 releases. The current stable version is looked up
+from Mozilla's product-details and Chrome for Testing. Selenium Manager then
+downloads that exact browser build plus a matching driver. Downloads are cached
+in `./cache`, so a version is only fetched once.
+
+Safari is not supported because it only runs on macOS.
+
+Override the choice via environment variables:
+
+| Variable           | Default  | Meaning                                   |
+|--------------------|----------|-------------------------------------------|
+| `BROWSER`          | random   | `firefox` or `chrome`                     |
+| `BROWSER_VERSION`  | random   | Major version, e.g. `150` (or `stable`)   |
+| `BROWSER_VERSIONS` | `10`     | How many recent major versions to pick from |
+| `RANDOM_SEED`      | unseeded | Makes the random pick reproducible        |
+
 ```bash
-docker run --rm richterrobert/dnsrr-headless-probe
+BROWSER=chrome BROWSER_VERSION=152 ./run-measurement.sh
 ```
 
-## References
+Every run appends a line to `output/runs.jsonl` with the chosen browser, the
+version that actually ran, its User-Agent and the result.
 
-- [Imprint](https://dns.diic-hpi.org/imprint.html)
-- [Chair of DIIC @ HPI](https://hpi.de/bajpai)
+The image is `linux/amd64` only (Chrome for Testing has no Linux ARM builds);
+on Apple Silicon it runs under emulation.
